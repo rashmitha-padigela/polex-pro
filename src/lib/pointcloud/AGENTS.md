@@ -1,0 +1,3 @@
+- TIN and contours extend the existing point-cloud store and are built in browser workers; all design views query groundAt and reuse the workspace's one span-analysis result so elevation and clearance cannot diverge.
+- Source CRS/units remain distinct from project display CRS; exact GeoFrame matching is workspace-owned and unknown or mixed datums are reported rather than silently relabelled.
+- Web DEM tiles use an allowlisted, globally company-authenticated server function; terrain stays preliminary and cannot produce a certified PASS without survey verification.

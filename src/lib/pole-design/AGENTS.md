@@ -1,0 +1,11 @@
+- Pole and line structural analysis is pure and uses aboveGroundHeight(); missing inputs fail validation with explicit reasons and null usage, never invented capacities or geometry.
+- Slot-referenced conductor loads reach only a uniquely assigned insulator; ambiguous slots fail validation, and capacity resolution uses entered unit/basis-aware ratings, never generic type defaults, to avoid false engineering passes.
+- NESC load cases, load factors and per-component strength factors come only from loadCriteria() in load-criteria.ts; wire tension uses neighbour pole positions, else is flagged as balanced.
+- Line summaries, selected-pole panels and PDFs share analyzeStructure and usageVerdict; 100% passes and missing inputs fail validation, not a fabricated overload.
+- PDF 3D images come from an on-demand offscreen render of the live scene; dimensioned elevations use analysis geometry and report missing dimensions explicitly.
+- Smart Auto-Resolve: web lookups return cited raw values only; auto-resolve.ts validates units, bounds, conflicts and confidence before anything is written, and client libraries win over standard reference.
+- Export audits share schema mutations and structural checks; correction snapshots/history travel with design persistence and local files. Automatic correction fills only missing values, rejects new failures, and requires exact library identities or agreeing allowlisted official citations, preserving measured geometry and original data.
+- Imported backup structures carry their crossarms, guys and clamps from the structure model; attachment-only models default to steel monopoles.
+- Hanging cables live on PoleState.hangingCables and load the pole via hanging-cable.ts inside designPole/analyzeStructure; no phantom poles are created.
+- Calibration stick lives on PoleState.calibrationStick; calibration-stick.ts validates it, adds dead load only when ON, applies datum offset only when calibrated, and an error blocks every strength PASS.
+- Crossarm analysis and export audits share crossarm-section: derive moduli only for entered dimensions of explicitly solid rectangular wood; never replace invalid moduli or infer strength. Zero alternative pole ratings remain stored and are unused only with positive MOR/circumference inputs and no nominal strength mode.

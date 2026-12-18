@@ -1,0 +1,76 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1791951963602,
+      "tag": "0000_library_files",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793241960879,
+      "tag": "0001_company_otp_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793332020746,
+      "tag": "0002_allow_company_net_email",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1794477871289,
+      "tag": "0003_scope_selected_storage_read_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794477890017,
+      "tag": "0004_restrict_coordinate_catalog_client_privileges",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1794798025736,
+      "tag": "0005_tighten_catalog_and_symbol_upload",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794798345322,
+      "tag": "0006_revoke_spatial_ref_sys_writes",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1794890168871,
+      "tag": "0007_project_engineering_division",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795232672829,
+      "tag": "0008_restrict_coordinate_reference_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796286803987,
+      "tag": "0009_create_crs_audit_logs_and_grid_storage_policies",
+      "breakpoints": true
+    }
+  ]
+}

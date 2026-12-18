@@ -1,0 +1,6 @@
+- Smart Corridor (src/lib/corridor/engine.ts) is pure: framing templates, sag/blowout/ice cases, NESC ground clearance and wood loading; missing elevation is REVIEW. It hands designs to the Pole Designer via PENDING_PROJECT_KEY so the 3D twin reuses existing persistence.
+- Smart Corridor palette/unit/span state shares one proj4 transform (src/lib/corridor/coords.ts) across 2D map, integrated 3D scene, draped Web Mercator basemap tiles, and coordinate editing; unticked palette items are never instantiated and mid-span splits/merges preserve conductor connectivity.
+
+- New corridor placements read Design catalogs (loadCatalog, partsFor, ASSEMBLY_UNITS and CONDUCTOR_LIBRARY) via adapters; retain stable source IDs and shared attachmentsForUnit/mount geometry, with legacy saved units preserved rather than rewritten.
+- Corridor ground queries convert WGS84 through the cloud GeoFrame (including datum shift); project-grid scene coordinates never go directly into Design terrain queries. Coverage gaps and unsupported grids stay unresolved.
+- Corridor scene feet use projection point scale or an explicitly entered combined factor; spans, tile vertices, measurements and handoff share that reversible frame. Catenary curves use shared resolved terminal positions.

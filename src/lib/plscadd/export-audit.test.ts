@@ -1,0 +1,44 @@
+import { describe, it, expect } from 'vitest';
+import { applyCorrections, auditDesign, exactLibraryCorrections, fieldFailure, newAuditSession, safeWebCorrections } from './export-audit';
+import { attributeRows } from './attributes';
+import { buildAuditWorkbook, buildAuditPdf } from './export-audit-download';
+import type { PoleState } from '@/components/pole-designer/types';
+import type { CatalogEntry } from './library-catalog';
+import type { LookupItem } from './manufacturer-lookup.functions';
+const pole = (): PoleState => ({ id: 'p', label: 'P1', type: 'wood', height_ft: 40, groundEmbed_ft: 6, poleClass: '4', species: 'SP', layoutX_ft: 0, layoutZ_ft: 0, topCircumference_in: 21, circumference6ftFromButt_in: 33.5, attributes: { mor_ksi: 8 }, attachments: [] });
+const opts = { district: 'light' as const, grade: 'C' as const };
+const entry: CatalogEntry = { category: 'poles', label: 'Exact40', stock: 'E40', sheet: 'Wood pole', source: 'client.xlsx', values: { weightdensityibsft3: 50, designstressmorksi: 8 } };
+describe('export audit safety and correction', () => {
+  it('reports missing density with the exact field and reason', () => { const r = auditDesign([pole()], [], opts); expect(r.checks.find(c => c.key === 'density_lb_ft3')?.status).toBe('fail'); expect(r.checks.find(c => c.key === 'density_lb_ft3')?.reason).toBe('Required engineering input is missing.'); });
+  it('never claims absent optional fields passed', () => { expect(auditDesign([pole()], [], opts).checks.find(c => c.key === 'gpsLat')?.status).toBe('not-applicable'); });
+  it('rejects negative wind areas', () => { const row = attributeRows([pole()], [])[0]; expect(fieldFailure(row, 'height_ft', -1)).toBe('Value must be greater than zero.'); });
+  it('rejects invalid latitude', () => { expect(fieldFailure(attributeRows([pole()], [])[0], 'gpsLat', 91)).toBe('Latitude must be between −90 and 90 degrees.'); });
+  it('does not apply total pole height bounds to equipment envelopes', () => { const row = { id: 'p/e', tab: 'equipment' as const, values: { height_ft: 2 } }; expect(fieldFailure(row, 'height_ft', 2)).toBeNull(); });
+  it('logs dependent embedment changes when height is manually corrected', () => { const result = applyCorrections([pole()], [], [{ rowId: 'p', key: 'height_ft', value: '50', source: 'Manual', urls: [] }], opts, false); expect(result.poles[0].groundEmbed_ft).toBe(7); expect(result.event.changes.find(c => c.key === 'groundEmbed_ft')).toMatchObject({ before: '6', after: '7' }); });
+  it('automatic correction cannot overwrite an existing rating', () => { const p = pole(); expect(() => applyCorrections([p], [], [{ rowId: 'p', key: 'mor_ksi', value: '12', source: 'AI', urls: [] }], opts, true)).toThrow('never overwrites'); expect(p.attributes?.mor_ksi).toBe(8); });
+  it('manual correction preserves original data and revalidates', () => { const p = pole(), session = newAuditSession([p], [], opts); const result = applyCorrections([p], [], [{ rowId: 'p', key: 'density_lb_ft3', value: '50', source: 'Manual', urls: [] }], opts, false); expect(result.poles[0].attributes?.density_lb_ft3).toBe(50); expect(session.original.poles[0].attributes?.density_lb_ft3).toBeUndefined(); expect(result.after.checks.find(c => c.key === 'density_lb_ft3')?.status).toBe('pass'); expect(result.event.changes[0]).toMatchObject({ before: '', after: '50' }); });
+  it('requires exact library identity and does not replace measured geometry', () => { const p = pole(); p.attributes = { ...p.attributes, stockNumber: 'E40' }; const row = attributeRows([p], [])[0]; expect(exactLibraryCorrections(row, [entry])).toMatchObject([{ key: 'density_lb_ft3', value: '50' }]); expect(exactLibraryCorrections({ ...row, values: { ...row.values, stockNumber: 'E4' } }, [entry])).toEqual([]); });
+  it('rejects ambiguous client matches', () => { const p = pole(); p.attributes = { stockNumber: 'E40' }; expect(exactLibraryCorrections(attributeRows([p], [])[0], [entry, { ...entry, label: 'Other', sheet: 'Other' }])).toEqual([]); });
+  it('AI cannot apply values from one citation or an unofficial site', () => { const row = attributeRows([pole()], [])[0]; const item: LookupItem = { key: 'density_lb_ft3', value: 50, unit: 'lb/ft3', sourceUrl: 'https://hubbell.com/a', sourceTitle: 'Datasheet', confidence: 1 }; expect(safeWebCorrections(row, [item])).toEqual([]); expect(safeWebCorrections(row, [item, { ...item, sourceUrl: 'https://untrusted.example/a' }])).toEqual([]); });
+  it('conflicting official sources are never applied', () => { const row = attributeRows([pole()], [])[0]; const item: LookupItem = { key: 'density_lb_ft3', value: 50, unit: 'lb/ft3', sourceUrl: 'https://hubbell.com/a', sourceTitle: 'Data', confidence: 1 }; expect(safeWebCorrections(row, [item, { ...item, value: 60, sourceUrl: 'https://hubbell.com/b' }])).toEqual([]); });
+  it('rejects automatic changes which create a new failure', () => { const p = pole(); expect(() => applyCorrections([p], [], [{ rowId: 'p', key: 'topCut_ft', value: '35', source: 'Library', urls: [] }], opts, true)).toThrow('new failed check'); expect(p.attributes?.topCut_ft).toBeUndefined(); });
+  it('rejects embedment leaving less than five feet above ground', () => { expect(() => applyCorrections([pole()], [], [{ rowId: 'p', key: 'groundEmbed_ft', value: '36', source: 'Manual', urls: [] }], opts, false)).toThrow('5 ft'); });
+  it('exports original, before, after, failures and correction history without formulas', () => { const session = newAuditSession([pole()], [], opts), report = auditDesign([pole()], [], opts); const book = buildAuditWorkbook(report, session); expect(book.SheetNames).toEqual(['Summary', 'Before', 'After', 'Remaining Errors', 'Correction History', 'Original Attributes']); expect(buildAuditPdf(report, session).getNumberOfPages()).toBeGreaterThanOrEqual(5); expect(Object.values(book.Sheets.Before).some(cell => cell && typeof cell === 'object' && 'f' in cell)).toBe(false); });
+  it('scopes export audit PASS/FAIL to only the selected pole without failing connected spans', () => {
+    const arm = { id: 'arm', kind: 'crossarm' as const, name: 'Arm', heightFromTop: 4, rotation_deg: 0, tilt_deg: 0, mountingAngle_deg: 0, props: { size_ft: 8, thickness_in: 3.5, depth_in: 4.5, sectionX_in3: 11.8, sectionZ_in3: 9.2, normalStress_psi: 7400, weight_lb: 45, _manualRotation: 1 } };
+    const p1: PoleState = { ...pole(), id: 'p1', label: 'P1', attributes: { mor_ksi: 8, density_lb_ft3: 50 }, attachments: [{ ...arm, props: { ...arm.props } }] };
+    const p2: PoleState = { ...pole(), id: 'p2', label: 'P2', layoutX_ft: 200, attributes: { mor_ksi: 8 }, attachments: [{ ...arm, props: { ...arm.props } }] }; // missing density_lb_ft3 -> fails
+    const p3: PoleState = { ...pole(), id: 'p3', label: 'P3', layoutX_ft: 400, attributes: { mor_ksi: 8 }, attachments: [{ ...arm, props: { ...arm.props } }] };
+    const s12 = { id: 's12', fromPoleId: 'p1', toPoleId: 'p2', fromRef: 'arm:arm:0', toRef: 'arm:arm:0', conductorType: 'primary' as const, size: '#4 ACSR', sag_ft: 2, tension_lb: 100, span_ft: 200, color: '' };
+    const s23 = { id: 's23', fromPoleId: 'p2', toPoleId: 'p3', fromRef: 'arm:arm:0', toRef: 'arm:arm:0', conductorType: 'primary' as const, size: '#4 ACSR', sag_ft: 2, tension_lb: 3000, span_ft: 200, color: '' };
+    const all = [p1, p2, p3];
+    expect(auditDesign(all, [s12, s23], opts).status).toBe('fail');
+    const scopedP1 = auditDesign([p1], [s12, s23], { ...opts, poles: all });
+    expect(scopedP1.status).toBe('pass');
+    expect(scopedP1.checks.every(c => c.rowId === 'p1' || c.rowId.startsWith('p1/') || c.rowId === 's12')).toBe(true);
+    expect(scopedP1.checks.some(c => c.rowId === 's12' && c.key === 'toRef' && c.status === 'pass')).toBe(true);
+    const scopedP2 = auditDesign([p2], [s12, s23], { ...opts, poles: all });
+    expect(scopedP2.status).toBe('fail');
+    expect(scopedP2.checks.some(c => c.rowId === 'p1' || c.rowId === 'p3')).toBe(false);
+  });
+});

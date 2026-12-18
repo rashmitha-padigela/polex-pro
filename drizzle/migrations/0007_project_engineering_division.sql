@@ -1,0 +1,2 @@
+ALTER TABLE public.projects ADD COLUMN IF NOT EXISTS division text;
+ALTER TABLE public.projects ADD CONSTRAINT projects_division_allowed CHECK (division IS NULL OR division IN ('distribution', 'transmission', 'communication'));

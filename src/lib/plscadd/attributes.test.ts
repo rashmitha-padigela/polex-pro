@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+import * as XLSX from 'xlsx';
+import { BUILTIN, REFERENCE, SHEETS, findEntry, parseLibrary } from './library-catalog';
+import { attributeRows, libraryPatch, updateAttributes } from './attributes';
+import { buildAttributionWorkbook, readAttribution } from './workbook';
+import { applyPolePropertyPatch, type PoleState, type Span } from '@/components/pole-designer/types';
+const pole: PoleState = { id: 'p1', label: 'P1', type: 'wood', height_ft: 40, groundEmbed_ft: 6, species: 'SP', poleClass: '4', layoutX_ft: 0, groundElevation_ft: 100, attachments: ['crossarm', 'insulator', 'guy', 'transformer', 'bolt'].map((kind, i) => ({ id: `a${i}`, kind: kind as PoleState['attachments'][number]['kind'], name: `A${i}`, heightFromTop: 3, rotation_deg: 0, tilt_deg: 0, mountingAngle_deg: 0, props: {} })) };
+const span: Span = { id: 's1', fromPoleId: 'p1', toPoleId: 'p2', fromRef: 'arm:a0:0', toRef: 'arm:a0:0', conductorType: 'primary', size: '336 ACSR', sag_ft: 2, tension_lb: 1200, span_ft: 100, color: 'source-colour' };
+describe('reference catalog and autofill', () => {
+  it('loads exactly 200 wood poles from the reference', () => expect(BUILTIN.filter(e => e.category === 'poles')).toHaveLength(200));
+  it('reads nested property headers rather than connectivity rows', () => { expect(findEntry(BUILTIN, 'insulators', 'TM-1D-69')?.values.lengthft).toBe(3.1325); expect(BUILTIN.some(e => e.label === 'C1')).toBe(false); });
+  it('autofills SP-H5-50 source circumferences and embedment', () => { const e = findEntry(BUILTIN, 'poles', 'SP-H5-50'); expect(e).toBeDefined(); if (!e) return; expect(libraryPatch(e)).toMatchObject({ height_ft: 50, topCircumference_in: 37, circumference6ftFromButt_in: 58.5, groundEmbed_ft: 7 }); });
+  it('autofills Type 01 - 4 measured section properties', () => { const e = findEntry(BUILTIN, 'crossarms', 'Type 01 - 4'); expect(e).toBeDefined(); if (!e) return; expect(libraryPatch(e)).toMatchObject({ size_ft: 4, depth_in: 4.625, thickness_in: 3.625, weight_lb: 22.354167, ix_in4: 29.8856 }); });
+  it('converts guy kips to pounds and psi to ksi', () => { const e = findEntry(BUILTIN, 'guys', 'TG-11A'); expect(e).toBeDefined(); if (!e) return; expect(libraryPatch(e)).toMatchObject({ guyRbs_lb: 10800, modulus_ksi: 25700, guyWeight_lb_per_ft: 0.273 }); });
+  it('preserves zero capacities without fabricating missing envelopes', () => { const e = findEntry(BUILTIN, 'insulators', 'Fict'); expect(e).toBeDefined(); if (!e) return; expect(libraryPatch(e).length_ft).toBeUndefined(); expect(e.values.hardwarecapacityibs).toBe(0); });
+  it('parses workbook and CSV with original column headings', () => { const b = XLSX.utils.book_new(); for (const [name, rows] of Object.entries(REFERENCE)) XLSX.utils.book_append_sheet(b, XLSX.utils.aoa_to_sheet(rows), name); expect(parseLibrary(XLSX.write(b, { type: 'array', bookType: 'xlsx' }), 'library.xlsx').entries.length).toBe(BUILTIN.length); expect(parseLibrary('Wood Pole Property Label,Stoch Number,Pole Class,Length (ft)\nSP-3-45,3-45,3,45', 'pole.csv').entries[0]?.label).toBe('SP-3-45'); });
+  it('does not invent matches for missing or ambiguous property sets', () => { expect(findEntry(BUILTIN, 'poles', 'not-a-part')).toBeUndefined(); expect(findEntry([...BUILTIN, ...BUILTIN], 'poles', 'SP-H5-50')).toBeUndefined(); });
+});
+describe('engineering mutation rules', () => {
+  for (const type of ['steel', 'concrete', 'iron'] as const) it(`omits species for ${type}`, () => expect(applyPolePropertyPatch(pole, { type }).species).toBeUndefined());
+  it('height edit uses 10 percent plus 2 feet', () => expect(applyPolePropertyPatch(pole, { height_ft: 50 }).groundEmbed_ft).toBe(7));
+  it('supports updates across all seven categories without changing IDs', () => { const poles = [pole, { ...pole, id: 'p2', label: 'P2', layoutX_ft: 100 }]; const rows = attributeRows(poles, [span]); expect(new Set(rows.map(r => r.tab)).size).toBe(7); const n = updateAttributes(poles, [span], rows, { label: 'Edited' }, BUILTIN); expect(n.poles.map(p => p.id)).toEqual(['p1', 'p2']); expect(n.spans[0].fromRef).toBe(span.fromRef); });
+  it('updates geometry while preserving mount origins and connectivity', () => { const r = attributeRows([pole], []).filter(r => r.tab === 'crossarms'); const n = updateAttributes([pole], [], r, { propertySet: 'Type 01 - 4' }, BUILTIN); expect(n.poles[0].attachments[0].props.size_ft).toBe(4); expect(n.poles[0].attachments[0].heightFromTop).toBe(3); expect(n.poles[0].attachments[0].id).toBe('a0'); });
+  it('rejects negative tension instead of passing it to engineering calculations', () => expect(() => updateAttributes([pole], [span], attributeRows([pole], [span]).filter(r => r.tab === 'spans'), { tension_lb: -1 }, BUILTIN)).toThrow());
+});
+describe('attribution roundtrip', () => {
+  it('preserves all thirteen schemas and native stable IDs and spans', () => { const poles = [pole, { ...pole, id: 'p2', label: 'P2', layoutX_ft: 100 }]; const book = buildAttributionWorkbook(poles, [span], BUILTIN); expect(book.SheetNames.filter(n => n !== '_POLEX_Design')).toEqual(SHEETS); for (const name of SHEETS) { const headers = REFERENCE[name][0]; expect(headers.filter(v => v != null)).toEqual(Object.keys(book.Sheets[name]).filter(k => /^[A-Z]+1$/.test(k)).map(k => book.Sheets[name][k].v)); } const n = readAttribution(XLSX.write(book, { type: 'array', bookType: 'xlsx' })); expect(n.poles).toEqual(poles); expect(n.spans).toEqual([span]); });
+  it('rejects incomplete external connectivity rather than inventing spans', () => { const book = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(book, XLSX.utils.aoa_to_sheet(REFERENCE['Wood pole connectivity']), 'Wood pole connectivity'); expect(() => readAttribution(XLSX.write(book, { type: 'array', bookType: 'xlsx' }))).toThrow('no POLE X PRO design data'); });
+});

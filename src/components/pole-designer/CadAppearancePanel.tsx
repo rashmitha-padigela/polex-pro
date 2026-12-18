@@ -1,0 +1,15 @@
+import { RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { DEFAULT_CAD_APPEARANCE, type AppearanceColor, type CadAppearance } from "./useCadAppearance";
+
+export function CadAppearancePanel({ settings, colors, onChange }: { settings: CadAppearance; colors: Record<AppearanceColor, string>; onChange: (value: CadAppearance) => void }) {
+  return <section className="mt-3 space-y-3 text-xs">
+    <div className="flex items-center justify-between"><h3 className="font-semibold">CAD appearance</h3><Button variant="ghost" size="icon" title="Reset appearance" aria-label="Reset appearance" onClick={() => onChange(DEFAULT_CAD_APPEARANCE)}><RotateCcw className="size-3.5" /></Button></div>
+    <label className="flex items-center justify-between gap-2">Theme<select aria-label="CAD color theme" className="min-w-0 rounded border bg-background p-1" value={settings.preset} onChange={e => onChange({ ...settings, preset: e.target.value as CadAppearance["preset"], colors: {} })}><option value="adaptive">Follow light / dark</option><option value="graphite">Graphite CAD</option><option value="paper">Drafting paper</option></select></label>
+    {([['workspace', 'Workspace'], ['selection', 'Selection box'], ['pole', 'Pole finish'], ['highlight', 'Highlights'], ['panel', 'Panels']] as [AppearanceColor, string][]).map(([role, label]) => <label key={role} className="flex items-center justify-between gap-2">{label}<input aria-label={`${label} color`} type="color" className="h-6 w-9 cursor-pointer rounded border bg-background" value={colors[role] || undefined} onChange={e => onChange({ ...settings, colors: { ...settings.colors, [role]: e.target.value } })} /></label>)}
+    <label className="flex items-center justify-between gap-2">Box appearance<select aria-label="Selection box appearance" className="rounded border bg-background p-1" value={settings.appearance} onChange={e => onChange({ ...settings, appearance: e.target.value as CadAppearance['appearance'] })}><option value="solid">Solid edges</option><option value="dashed">Dashed edges</option><option value="filled">Edges + translucent fill</option></select></label>
+    <label className="grid grid-cols-[1fr_auto] gap-1">Thickness <span>{settings.thickness} px</span><input aria-label="Selection box thickness" className="col-span-2 w-full accent-primary" type="range" min="1" max="6" step="0.5" value={settings.thickness} onChange={e => onChange({ ...settings, thickness: +e.target.value })} /></label>
+    <label className="grid grid-cols-[1fr_auto] gap-1">Opacity <span>{Math.round(settings.opacity * 100)}%</span><input aria-label="Selection box opacity" className="col-span-2 w-full accent-primary" type="range" min="0" max="1" step="0.05" value={settings.opacity} onChange={e => onChange({ ...settings, opacity: +e.target.value })} /></label>
+    <label className="flex items-center gap-2"><input type="checkbox" checked={settings.compasses} onChange={e => onChange({ ...settings, compasses: e.target.checked })} />All pole compasses</label>
+  </section>;
+}

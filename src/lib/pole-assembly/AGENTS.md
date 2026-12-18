@@ -1,0 +1,1 @@
+- Guy & Anchor edits use guy-anchor for canonical dimensions/catalog synchronization and guy-model for all 3D renderers; loading never rewrites saved/imported props, and size alone never invents anchor/soil capacity.

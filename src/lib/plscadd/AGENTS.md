@@ -1,0 +1,1 @@
+- .bak import keeps the original archive verbatim in IndexedDB; export repacks it byte-for-byte with verification and reports design edits. Designs without an imported archive are written by generate.ts (num/don/stk/wir records plus the full design embedded as JSON so re-import is lossless).

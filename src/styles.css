@@ -1,0 +1,426 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@import "dockview-react/dist/styles/dockview.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* POLE X PRO — precision utility engineering design system. */
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-brand: var(--brand);
+  --color-division-distribution: var(--division-distribution);
+  --color-division-transmission: var(--division-transmission);
+  --color-division-communication: var(--division-communication);
+
+  --shadow-elevation-1: 0 1px 2px oklch(0.24 0.035 205 / 0.04), 0 1px 5px oklch(0.24 0.035 205 / 0.025);
+  --shadow-elevation-2: 0 10px 24px -12px oklch(0.24 0.035 205 / 0.16), 0 2px 6px oklch(0.24 0.035 205 / 0.04);
+  --shadow-elevation-3: 0 24px 56px -20px oklch(0.18 0.035 205 / 0.28), 0 8px 20px -10px oklch(0.18 0.035 205 / 0.12);
+}
+
+:root {
+  --sheet-transmission: #ea580c;
+  --sheet-distribution: #16a34a;
+  --sheet-conductor: #2563eb;
+  --cad-workspace: #eef3f2;
+  --cad-selection: #008a89;
+  --cad-pole: #8b5a2b;
+  --cad-highlight: #008a89;
+  --cad-panel: #fbfdfc;
+  --cad-graphite-workspace: #252b2d;
+  --cad-graphite-selection: #c6e45a;
+  --cad-graphite-pole: #ac8055;
+  --cad-graphite-highlight: #50c4bb;
+  --cad-graphite-panel: #30383a;
+  --cad-paper-workspace: #edf1f0;
+  --cad-paper-selection: #007d80;
+  --cad-paper-pole: #8b5a2b;
+  --cad-paper-highlight: #a74824;
+  --cad-paper-panel: #f8faf9;
+  --cad-dark-ink: #edf4f2;
+  --cad-dark-muted-ink: #b4c4c1;
+  --cad-dark-input: #202a2d;
+  --cad-dark-border: #596665;
+  --cad-light-ink: #243536;
+  --cad-light-muted-ink: #536d6c;
+  --cad-light-input: #f0f5f3;
+  --cad-light-border: #b5c9c5;
+  /* Physical scene finishes; not interface theme surfaces. */
+  --pole-timber-base: #5e3c23;
+  --pole-timber-treatment: #422918;
+  --pole-timber-grain: #2b1a10;
+  --pole-timber-weathering: #91765b;
+  --pole-timber-neutral: #ffffff;
+  --pole-inspection-metal: #b4bab9;
+  --pole-inspection-ink: #303632;
+  --insulator-silicone: #aeb4b8;
+  --insulator-porcelain: #805039;
+  --insulator-galvanized: #a7adb0;
+  --equipment-tank: #a6afb0;
+  --equipment-steel: #889396;
+  --equipment-porcelain: #d4dcde;
+  --equipment-polymer: #939a9d;
+  --equipment-bronze: #a58a48;
+  --equipment-copper: #a66a43;
+  --equipment-fiberglass: #b7c5cd;
+  --equipment-dark: #252c30;
+  --equipment-glass: #c5dadd;
+  --equipment-tag-yellow: #efdb36;
+  --equipment-tag-orange: #ee9636;
+  --equipment-tag-paper: #edf0ed;
+  --radius: 0.625rem;
+
+  --background: oklch(0.974 0.006 185);
+  --surface: oklch(0.994 0.003 185);
+  --surface-elevated: oklch(1 0 0);
+  --foreground: oklch(0.255 0.035 210);
+
+  --card: oklch(0.994 0.003 185);
+  --card-foreground: oklch(0.255 0.035 210);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.255 0.035 210);
+
+  --primary: oklch(0.445 0.075 198);
+  --primary-foreground: oklch(0.985 0.004 185);
+  --primary-hover: oklch(0.385 0.07 198);
+
+  --secondary: oklch(0.86 0.17 119);
+  --secondary-foreground: oklch(0.25 0.04 210);
+
+  --muted: oklch(0.948 0.009 190);
+  --muted-foreground: oklch(0.535 0.025 210);
+
+  --accent: oklch(0.93 0.025 195);
+  --accent-foreground: oklch(0.35 0.065 198);
+
+  --destructive: oklch(0.59 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --success: oklch(0.59 0.13 155);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.73 0.15 72);
+  --warning-foreground: oklch(0.25 0.035 60);
+  --info: oklch(0.58 0.12 235);
+  --info-foreground: oklch(0.99 0 0);
+
+  --border: oklch(0.895 0.012 195);
+  --input: oklch(0.865 0.015 195);
+  --ring: oklch(0.52 0.09 198);
+
+  --sidebar: oklch(0.245 0.035 210);
+  --sidebar-foreground: oklch(0.94 0.008 190);
+  --sidebar-primary: oklch(0.86 0.17 119);
+  --sidebar-primary-foreground: oklch(0.245 0.035 210);
+  --sidebar-accent: oklch(0.32 0.04 205);
+  --sidebar-accent-foreground: oklch(0.98 0.005 190);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.86 0.17 119);
+
+  --brand: oklch(0.83 0.18 119);
+  --division-distribution: oklch(0.73 0.15 75);
+  --division-transmission: oklch(0.61 0.11 198);
+  --division-communication: oklch(0.61 0.12 250);
+  --grid-line: oklch(0.445 0.075 198 / 5%);
+  --grid-line-inverse: oklch(0.94 0.008 190 / 5%);
+}
+
+.dark {
+  --cad-workspace: #202a2d;
+  --cad-selection: #c6e45a;
+  --cad-pole: #ac8055;
+  --cad-highlight: #50c4bb;
+  --cad-panel: #293538;
+  --background: oklch(0.17 0.025 210);
+  --surface: oklch(0.215 0.03 210);
+  --surface-elevated: oklch(0.255 0.032 210);
+  --foreground: oklch(0.94 0.008 190);
+
+  --card: oklch(0.215 0.03 210);
+  --card-foreground: oklch(0.94 0.008 190);
+  --popover: oklch(0.225 0.03 210);
+  --popover-foreground: oklch(0.94 0.008 190);
+
+  --primary: oklch(0.74 0.11 190);
+  --primary-foreground: oklch(0.19 0.03 210);
+  --primary-hover: oklch(0.8 0.1 190);
+
+  --secondary: oklch(0.84 0.17 119);
+  --secondary-foreground: oklch(0.19 0.03 210);
+
+  --muted: oklch(0.275 0.03 210);
+  --muted-foreground: oklch(0.72 0.018 200);
+  --accent: oklch(0.32 0.045 205);
+  --accent-foreground: oklch(0.94 0.015 190);
+
+  --destructive: oklch(0.68 0.19 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --success: oklch(0.72 0.14 155);
+  --success-foreground: oklch(0.18 0.025 170);
+  --warning: oklch(0.79 0.14 75);
+  --warning-foreground: oklch(0.22 0.03 60);
+  --info: oklch(0.72 0.11 235);
+  --info-foreground: oklch(0.18 0.025 240);
+
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.74 0.11 190);
+
+  --sidebar: oklch(0.14 0.025 210);
+  --sidebar-foreground: oklch(0.94 0.008 190);
+  --sidebar-primary: oklch(0.84 0.17 119);
+  --sidebar-primary-foreground: oklch(0.16 0.025 210);
+  --sidebar-accent: oklch(0.27 0.04 205);
+  --sidebar-accent-foreground: oklch(0.97 0.006 190);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.84 0.17 119);
+
+  --brand: oklch(0.84 0.17 119);
+  --division-distribution: oklch(0.78 0.14 75);
+  --division-transmission: oklch(0.73 0.1 190);
+  --division-communication: oklch(0.73 0.11 250);
+  --grid-line: oklch(0.74 0.11 190 / 4%);
+  --grid-line-inverse: oklch(0.94 0.008 190 / 5%);
+}
+
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html, body {
+    height: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  button, a, input, select, textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, a {
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  ::selection {
+    background: var(--brand);
+    color: var(--sidebar);
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  table th {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    letter-spacing: 0.025em;
+  }
+}
+
+
+@utility engineering-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@utility engineering-grid-inverse {
+  background-image:
+    linear-gradient(var(--grid-line-inverse) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line-inverse) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+.app-sidebar {
+  background-color: var(--sidebar);
+  background-image: linear-gradient(180deg, oklch(1 0 0 / 2%), transparent 180px);
+}
+
+.cad-workspace { font-family: var(--font-sans); letter-spacing: 0; }
+.cad-dock {
+  --dv-floating-titlebar-background-color: var(--surface);
+  --dv-floating-border: 1px solid var(--border);
+  --dv-floating-group-border: 1px solid var(--border);
+  --dv-background-color: var(--background);
+  --dv-paneview-header-border-color: var(--border);
+  --dv-tabs-and-actions-container-background-color: var(--muted);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--surface);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--muted);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--surface);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--muted);
+  --dv-activegroup-visiblepanel-tab-color: var(--primary);
+  --dv-activegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--foreground);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--muted-foreground);
+  --dv-separator-border: var(--border);
+  --dv-tab-divider-color: var(--border);
+  --dv-sash-color: var(--border);
+  --dv-active-sash-color: var(--brand);
+  --dv-drag-over-background-color: var(--accent);
+  --dv-drag-over-border-color: var(--primary);
+  --dv-group-view-background-color: var(--surface);
+  --dv-floating-box-shadow: var(--shadow-elevation-3);
+  --dv-tabs-and-actions-container-height: 30px;
+  --dv-tabs-and-actions-container-font-size: 11px;
+}
+.cad-dock .dv-tab { border-radius: 0; }
+.cad-dock .dv-active-tab { box-shadow: inset 0 2px 0 var(--brand); }
+.cad-panel { height: 100%; width: 100%; min-width: 0; min-height: 0; }
+.cad-tool-panel { overflow: auto; padding: 12px; background: var(--surface); color: var(--foreground); }
+.cad-viewport { overflow: hidden; }
+.cad-tool-panel > section + section { margin-top: 16px; }
+.cad-edge-rail { display: flex; flex-direction: column; width: 28px; flex-shrink: 0; background: var(--surface); overflow: auto; }
+.cad-edge-tab { writing-mode: vertical-rl; height: auto; min-height: 82px; width: 27px; padding: 9px 3px; border-radius: 0; font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.04em; text-transform: uppercase; }
+.cad-ribbon > div { flex-shrink: 0; }
+.cad-ribbon button { flex-shrink: 0; white-space: nowrap; }
+.cad-ribbon .w-px { flex-shrink: 0; }
+.cad-status { font-family: var(--font-mono); letter-spacing: 0.015em; }
+
+/* Unified 3D CAD scene labels — compact, crisp, camera-distance bounded */
+.cad-scene-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.015em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in oklch, var(--border) 85%, transparent);
+  box-shadow: var(--shadow-elevation-1);
+  will-change: transform;
+  -webkit-font-smoothing: antialiased;
+}
+.cad-scene-label--pole {
+  background: color-mix(in oklch, var(--primary) 92%, transparent);
+  color: var(--primary-foreground);
+  border-color: color-mix(in oklch, var(--primary-foreground) 18%, transparent);
+}
+.cad-scene-label--pole.cad-scene-label--active {
+  box-shadow: 0 0 0 1.5px var(--brand), var(--shadow-elevation-2);
+}
+.cad-scene-label--device {
+  font-size: 10px;
+  background: color-mix(in oklch, var(--surface) 95%, transparent);
+  color: var(--foreground);
+  border-color: var(--brand);
+  padding: 2px 6px;
+}
+.cad-scene-label--connection {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  background: color-mix(in oklch, var(--surface) 95%, transparent);
+  color: var(--foreground);
+  border-color: var(--border);
+  padding: 1.5px 6px;
+}
+.cad-scene-label--dimension {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  background: color-mix(in oklch, var(--primary) 94%, transparent);
+  color: var(--primary-foreground);
+  border-color: color-mix(in oklch, var(--primary-foreground) 20%, transparent);
+  padding: 1.5px 6px;
+}
+.cad-scene-label--readout {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  background: color-mix(in oklch, var(--surface) 94%, transparent);
+  color: var(--foreground);
+  padding: 1.5px 6px;
+}
+
+@media (max-width: 767px) {
+  .cad-ribbon { min-height: 36px; }
+  .cad-tool-panel { padding: 10px; }
+  .cad-dock .dv-right-actions button { width: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}

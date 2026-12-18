@@ -1,0 +1,43 @@
+<!-- LOVABLE:BEGIN -->
+> [!IMPORTANT]
+> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
+> published git history — force pushing, or rebasing/amending/squashing commits
+> that are already pushed — as it rewrites history on Lovable's side and the
+> user will likely lose their project history.
+>
+> Commits you push to the connected branch sync back to Lovable and show up in
+> the editor, so keep the branch in a working state.
+<!-- LOVABLE:END -->
+- All server functions use global company-session middleware and raw APIs verifyCompanyRequest; route gates and restrictive RLS require validated company OTP claims, so no legacy/password/OAuth token can bypass the sign-in UI. Never edit generated auth files.
+- Authentication uses hosted email OTP and built-in user identity only; preserve existing business membership records but do not collect new profile fields. OTP length, expiry and template delivery stay in hosted Auth settings, never a custom generator.
+- Above-ground pole height must come from aboveGroundHeight() in src/components/pole-designer/types.ts; never subtract groundEmbed_ft inline — keeps drawings, clearances and exports from drifting.
+- Manufacturer insulators use original parametric profiles in insulator-profile.ts and ManufacturerInsulator; documented attachment dimensions feed the shared mount frame so scene endpoints and exports stay aligned. Missing manufacturer envelope dimensions must not be replaced by legacy defaults in the manufacturer mesh.
+- Point clouds live in an in-memory store (src/lib/pointcloud) with Float32 offsets from a Float64 origin; terrain gaps stay null and clearances over gaps are flagged, never extrapolated — keeps survey precision and avoids fabricated ground.
+- Point cloud ↔ design alignment: when the cloud CRS is known, points are reprojected exactly (proj4 → WGS84 → design ECEF east/north frame, src/lib/pointcloud/geo.ts) via designToCloud/cloudToDesign; manual offset+rotation is only for unknown local coordinates — one transform keeps scene, clearances and exports consistent.
+- Internet lidar comes only from USGS TNM search (server fn) and downloads stream through /api/public/lidar-proxy, which allows only USGS hosts and .las/.laz paths — prevents an open proxy.
+- Datum handling: US NAD83 clouds get the NGS ITRF2014→NAD83(2011) time-dependent Helmert inside GeoFrame (src/lib/pointcloud/datum.ts); vertical conversion is only NAVD88 ↔ NAD83 ellipsoid via GEOID18 from NOAA NGS — other datums are reported, never guessed.
+- Pole vertical placement: groundElevation_ft is the absolute base elevation; poles with elevationSource "pointcloud" are drawn at sceneBaseY() relative to the cloud design ground (src/lib/pointcloud/snap.ts); snapping writes absolute values so repeats never accumulate.
+- LiDAR class visibility/colour is display-only via a per-key lookup texture in PointCloudLayer (src/lib/pointcloud/classes.ts names codes per LAS point format); never filter or rebuild point buffers to hide classes — keeps toggling instant and source codes untouched.
+- Downloaded LiDAR files persist in browser OPFS (src/lib/pointcloud/lidar-storage.ts: lidar/<project folder>/<file> + registry.json); downloads stream to a .part file, are verified, then renamed — keeps files across reloads without holding them in memory, and missing files are flagged, never auto-removed.
+- Automatic LiDAR classification runs in a browser Web Worker (src/lib/pointcloud/auto-classify.ts); original file codes are kept in clsOriginal for revert — point arrays are too large for server functions on the edge runtime.
+- Pole detection (src/lib/pointcloud/pole-detect.ts, run in the classification worker) stores a separate per-point pole id and pole list on the dataset; pole visualization state lives in pole-viz.ts and is shader/display-only — detection never changes classification codes or coordinates, and display changes never rerun detection.
+- Scene base Y of every design pole comes from liveBaseY()/displayBases() in src/lib/pointcloud/snap.ts: poles without a point-cloud elevation are drawn on the LiDAR ground at their X/Y (flagged provisional, nothing written) — otherwise they sit at the tile's lowest ground and get buried under the points.
+- Street View overlay draws network geometry from buildNetworkGeo() in src/lib/exporters/network-geo.ts, the same helpers the KMZ writer uses — keeps the overlay vertex-identical to the exported KMZ.
+- Profile stationing uses the shared poleRoute helper and stored span connectivity, never coordinate sorting; ambiguous branched/looped/disconnected routes must be flagged rather than assigned invented chainage.
+- Plan & Profile keeps coordinate-valid plan poles visible when profile data is incomplete; profile geometry, measurements and chainage remain disabled with specific missing-data reasons so no surveyed values or connectivity are invented.
+- Plan & Profile uses authoritative layout feet and a single aspect-aware XY scale; GPS map registration uses the same ECEF ENU transform as the designer to avoid distorted alignments.
+- Without LiDAR, modeled ground connects every pole base using designGroundGeometry; with LiDAR, only the survey terrain is displayed so generated design ground never conceals missing survey coverage.
+- Designer exports use the shared click-open dropdown in ExportPanel with callbacks to existing exporters; a portaled surface avoids toolbar clipping and supports keyboard and touch access without changing file logic.
+- Create Pole layout is owned by CadWorkspace/Dockview with stable context-fed panel renderers and an always-mounted viewport; layout-only localStorage is separate from design persistence to preserve engineering state during docking, focus and reset.
+- CAD appearance preferences are display-only localStorage settings backed by global CSS scene tokens; pole compass headings and visibility remain in PoleState so design saves retain individual settings.
+- Compass reference azimuths convert through compass-geometry.ts to existing plan headings; cached browser-only wood finishes are display-only so orientation conventions and engineering geometry remain unchanged.
+- Height edits use applyPolePropertyPatch and sheet pole-label edits use renamePole; imported geometry and stable pole identifiers remain untouched to preserve survey data and span connectivity.
+- Spool attachments reuse the existing insulator kind, mount frame and catalog with an original porcelain-spool lathe profile; do not introduce a separate hardware kind or change transmission insulators.
+- Symbol and pole-photo storage reads require verified company OTP plus uploader ownership or a linked business record visible under existing RLS; this prevents unrelated downloads while preserving authorized company/project sharing.
+- EquipmentModels uses original reference-based procedural detail and shared CSS-token materials; measured envelopes override approximate display sizes, while original attachment mount origins and all engineering/export data remain unchanged.
+- Pole hardware renders in one translated/heading-rotated local frame; pole-frame resolves the unchanged cylinder taper and scene-geometry shares anchors with exports and clearances to prevent drift. Guy world anchors are captured before pole transforms; height edits clamp framing depth to a 0.5 ft ground margin without rewriting imported data on load.
+- Equipment supports span from the live tapered pole face to equipmentMountContacts() on the actual procedural body, not its invisible envelope; verify both support endpoints to prevent floating hardware despite correct anchors.
+- Crossarm auto-orientation uses span-alignment per arm with unique neighbours and heading-compensated Three.js yaw; ambiguous framing stays manual. Conductor Swipe Out changes endpoint references only and reports unresolved geometry instead of inventing terminals or certified clearance criteria.
+- Attribution libraries retain source headings and raw values; mapped fields use existing units and mutation helpers. Hidden versioned workbook data preserves IDs/spans because reference connectivity alone cannot reconstruct ownership safely.
+- Selected-feature attribute forms use category-specific shared attribution schemas/mutations and commit only draft edits; crossarm orientation edits honor the existing manual/auto lock, and equipment-only extent checks never run on crossarms or insulators. Display envelopes read canonical feet before legacy inches so panels, table and saved workbooks share one value without remounting equipment.
+- Crossing overlays are session-only to preserve saved sheets.

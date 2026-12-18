@@ -1,0 +1,1 @@
+- Independent profile alignments are connected components from saved spans; single-route views keep other poles unstated. Combined profiles use recorded stations when complete, otherwise explicitly labelled independent per-route stations; ground segments and automatic clearance comparisons stay route-isolated so disconnected circuits never share invented ground or chainage.
